@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Entregas — AutoClub Honda (Esboço)</title>
+<style>
+  :root{
+    --red:#c1121f; --red-dark:#9c0e19;
+    --ink:#1c1f26; --ink-soft:#4a4f5a;
+    --bg:#f2f3f5; --card:#ffffff; --line:#e2e4e9;
+    --amber:#b9791b; --amber-bg:#fdf1de;
+    --blue:#1f5fb0; --blue-bg:#e8f0fb;
+    --green:#1e7a3e; --green-bg:#e6f5ea;
+    --danger:#c1121f; --danger-bg:#fbe7e8;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);}
+  header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;align-items:center;
+    justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  header .brand{display:flex;align-items:center;gap:12px;}
+  .logo-badge{width:36px;height:36px;border-radius:9px;background:var(--red);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;}
+  header .brand h1{font-size:16px;margin:0;font-weight:600;}
+  header .brand span{font-size:12px;color:#c7c9cf;display:block;}
+  header .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .btn{border:none;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;}
+  .btn-primary{background:var(--red);color:#fff;}
+  .btn-primary:hover{background:var(--red-dark);}
+  .btn-ghost{background:transparent;color:#fff;border:1px solid #444a56;}
+  .btn-ghost:hover{background:#2a2e37;}
+  .badge-draft{font-size:10px;text-transform:uppercase;letter-spacing:.06em;
+    background:#3a3f4a;color:#d8dae0;padding:3px 8px;border-radius:20px;}
+
+  nav.modetabs{display:flex;gap:8px;padding:12px 24px 0;background:var(--card);align-items:center;flex-wrap:wrap;}
+  .modebtn{border:1px solid var(--line);background:#fff;padding:8px 16px;border-radius:8px;
+    font-size:13px;font-weight:700;cursor:pointer;color:var(--ink-soft);}
+  .modebtn.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .modebtn:hover{border-color:var(--ink);}
+  .simclock{font-size:11.5px;color:var(--ink-soft);margin-left:auto;background:#f8f9fb;
+    border:1px dashed var(--line);border-radius:6px;padding:5px 10px;}
+
+  nav.tabs{display:flex;gap:4px;padding:10px 24px 0 24px;background:var(--card);
+    border-bottom:1px solid var(--line);overflow-x:auto;}
+  nav.tabs button{border:none;background:transparent;padding:10px 14px;font-size:13px;font-weight:600;
+    color:var(--ink-soft);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;}
+  nav.tabs button.active{color:var(--red);border-bottom-color:var(--red);}
+  nav.tabs button:hover{color:var(--ink);}
+
+  main{padding:20px 24px 60px;max-width:1500px;margin:0 auto;}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:20px;}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;}
+  .kpi .n{font-size:22px;font-weight:700;}
+  .kpi .l{font-size:11.5px;color:var(--ink-soft);margin-top:2px;}
+  .kpi.warn .n{color:var(--danger);}
+
+  .board{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;}
+  .col{background:#eceef1;border-radius:var(--radius);min-width:210px;flex:1 0 210px;padding:10px;}
+  .col h3{font-size:12px;margin:2px 4px 10px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;
+    display:flex;justify-content:space-between;align-items:center;}
+  .col h3 .count{background:#dfe1e6;color:var(--ink);border-radius:20px;font-size:11px;padding:1px 7px;font-weight:700;}
+  .card{background:var(--card);border-radius:8px;padding:10px 11px;margin-bottom:8px;
+    box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer;border-left:4px solid var(--line);}
+  .card:hover{box-shadow:0 2px 8px rgba(0,0,0,.12);}
+  .card .model{font-weight:700;font-size:13px;}
+  .card .client{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .card .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;flex-wrap:wrap;gap:4px;}
+  .pill{padding:2px 7px;border-radius:20px;font-weight:600;}
+  .pill.pendente{background:var(--amber-bg);color:var(--amber);}
+  .pill.andamento{background:var(--blue-bg);color:var(--blue);}
+  .pill.pronto{background:var(--green-bg);color:var(--green);}
+  .pill.atrasado{background:var(--danger-bg);color:var(--danger);}
+  .pill.entregue{background:#e8e9ec;color:#4a4f5a;}
+  .pill.bloqueado{background:#eceef1;color:#8b90a0;}
+  .pill-lg{padding:6px 14px;border-radius:20px;font-weight:700;font-size:13px;}
+  .card.late{border-left-color:var(--danger);}
+  .card.ontime{border-left-color:var(--green);}
+  .time{color:var(--ink-soft);}
+  .cap-label{font-size:11px;font-weight:500;color:var(--ink-soft);text-transform:none;}
+
+  .overview-table{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);}
+  th{background:#f8f9fb;font-size:11px;text-transform:uppercase;color:var(--ink-soft);letter-spacing:.03em;}
+  tr:last-child td{border-bottom:none;}
+
+  .section-title{font-size:14px;font-weight:700;margin:26px 0 10px;}
+  main>.section-title:first-child{margin-top:0;}
+  .hint{font-size:12px;color:var(--ink-soft);margin-top:-4px;margin-bottom:14px;}
+
+  .chiprow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  .chiptab{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:20px;
+    font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+  .chiptab.on2{background:var(--red);color:#fff;border-color:var(--red);}
+  .btn-mini{border:1px solid var(--line);background:#fff;padding:5px 10px;border-radius:6px;
+    font-size:11.5px;font-weight:700;cursor:pointer;color:var(--ink-soft);margin-right:4px;margin-bottom:3px;}
+  .btn-mini:hover{border-color:var(--ink);color:var(--ink);}
+  .btn-mini.warn{color:var(--danger);border-color:#f0c3c6;}
+  .btn-mini.ok{color:var(--green);border-color:#bfe3cb;}
+  .btn-mini.foto{color:var(--blue);border-color:#bcd3f0;}
+
+  /* Painel do Dia */
+  .painel-dia{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 6px 16px;}
+  .painel-dia-head{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 12px;
+    flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--line);margin-bottom:4px;}
+  .painel-dia-title{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+  .clock{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .daychips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 20px 4px;}
+  .daychip{border:1px solid var(--line);background:#fff;padding:6px 13px;border-radius:20px;
+    font-size:12.5px;font-weight:700;color:var(--ink-soft);cursor:pointer;}
+  .daychip.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .board-table{width:100%;border-collapse:collapse;}
+  .board-table th{color:var(--ink-soft);font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+    text-align:left;padding:10px 20px;border-bottom:1px solid var(--line);}
+  .board-table td{padding:14px 20px;font-size:16px;border-bottom:1px solid var(--line);}
+  .col-hora{font-weight:800;font-size:19px;color:var(--red);width:95px;}
+  .col-status{width:170px;}
+  .board-row.atrasado{background:var(--danger-bg);}
+  .empty-state{padding:70px 20px;text-align:center;color:var(--ink-soft);font-size:15px;}
+
+  /* Agendas */
+  .sim-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;}
+  .sim-row label{width:95px;color:var(--ink-soft);flex-shrink:0;}
+  .sim-row select, .sim-row input{flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px;min-width:0;}
+  .agenda-msg{margin-top:10px;font-size:12.5px;font-weight:600;padding:8px 10px;border-radius:6px;display:none;}
+  .agenda-msg.ok{display:block;background:var(--green-bg);color:var(--green);}
+  .agenda-msg.bad{display:block;background:var(--danger-bg);color:var(--danger);}
+  .slot-table{font-size:11.5px;}
+  .slot-table th{padding:7px 8px;white-space:nowrap;}
+  .slot-table td{padding:6px 8px;white-space:nowrap;}
+  .slot-table td.day{font-weight:700;white-space:nowrap;}
+  .sl-free{background:var(--green-bg);color:var(--green);font-weight:600;text-align:center;}
+  .sl-busy{background:var(--danger-bg);color:var(--danger);font-weight:600;font-size:10.5px;max-width:120px;overflow:hidden;text-overflow:ellipsis;}
+  .sl-na{background:#f4f5f7;color:#b6bac4;text-align:center;}
+
+  /* Novo carro */
+  .nc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;}
+  .nc-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;}
+  .nc-card h4{margin:0 0 10px;font-size:13px;}
+  .nc-check{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0;border-bottom:1px dashed var(--line);}
+  .nc-check:last-child{border-bottom:none;}
+  .nc-check input{margin:0;flex-shrink:0;}
+  .warn-inline{background:var(--amber-bg);color:var(--amber);font-size:12px;font-weight:600;
+    padding:8px 10px;border-radius:6px;margin-top:8px;}
+  .acc-list{max-height:300px;overflow-y:auto;}
+
+  .result-box{background:var(--green-bg);border:1px solid #bfe3cb;border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result-box .label{font-size:11px;text-transform:uppercase;color:var(--green);font-weight:700;letter-spacing:.03em;}
+  .result-box .value{font-size:17px;font-weight:700;margin-top:2px;}
+  .result-box .calc{font-size:12px;color:var(--ink-soft);margin-top:6px;line-height:1.5;}
+
+  /* Drawer */
+  .overlay{position:fixed;inset:0;background:rgba(20,22,28,.45);display:none;
+    align-items:stretch;justify-content:flex-end;z-index:40;}
+  .overlay.open{display:flex;}
+  .drawer{background:#fff;width:440px;max-width:92vw;height:100%;overflow-y:auto;
+    padding:22px 22px 40px;box-shadow:-6px 0 24px rgba(0,0,0,.15);}
+  .drawer .close{float:right;border:none;background:#f2f3f5;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px;}
+  .drawer h2{font-size:17px;margin:2px 0 2px;}
+  .drawer .sub{font-size:12.5px;color:var(--ink-soft);margin-bottom:16px;}
+  .kv{display:grid;grid-template-columns:100px 1fr;gap:6px 10px;font-size:13px;margin-bottom:16px;}
+  .kv div:nth-child(odd){color:var(--ink-soft);}
+  .steps{margin:18px 0;}
+  .step{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);}
+  .step:last-child{border-bottom:none;}
+  .step .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+  .step .dot.pendente{background:#d8b26a;}
+  .step .dot.andamento{background:var(--blue);}
+  .step .dot.pronto{background:var(--green);}
+  .step .dot.atrasado{background:var(--danger);}
+  .step .name{flex:1;font-size:13px;font-weight:600;}
+  .step .status{font-size:11.5px;font-weight:600;}
+  .step .status.pendente{color:var(--amber);}
+  .step .status.andamento{color:var(--blue);}
+  .step .status.pronto{color:var(--green);}
+  .step .status.atrasado{color:var(--danger);}
+  .box{background:#f8f9fb;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:10px;}
+  .box h4{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;color:var(--ink-soft);letter-spacing:.03em;}
+  .checklist-item{display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;}
+  .checklist-item .ok{color:var(--green);font-weight:700;}
+  .checklist-item .pend{color:var(--ink-soft);}
+  .delivery-box{background:var(--ink);color:#fff;border-radius:8px;padding:14px;margin-top:16px;}
+  .delivery-box .label{font-size:11px;color:#b9bdc7;text-transform:uppercase;letter-spacing:.04em;}
+  .delivery-box .value{font-size:19px;font-weight:700;margin-top:2px;}
+  .log-item{border-bottom:1px dashed var(--line);padding:6px 0;font-size:12px;}
+  .log-item:last-of-type{border-bottom:none;}
+  .log-meta{color:var(--ink-soft);font-size:10.5px;margin-bottom:2px;}
+  .obs-textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12.5px;
+    margin-top:8px;min-height:50px;font-family:inherit;resize:vertical;}
+
+  /* Modal (busca) */
+  .modal-overlay{position:fixed;inset:0;background:rgba(20,22,28,.5);display:none;align-items:center;justify-content:center;z-index:50;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:#fff;border-radius:12px;width:480px;max-width:94vw;max-height:88vh;overflow-y:auto;padding:26px 28px 22px;}
+  .modal .close{float:right;border:none;background:#f2f3f5;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px;}
+  .modal h2{margin:2px 0 4px;font-size:18px;}
+  .modal .sub{font-size:12.5px;color:var(--ink-soft);margin-bottom:18px;}
+  .search-input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;margin-bottom:14px;}
+  .search-result{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;
+    border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer;}
+  .search-result:hover{background:#f8f9fb;border-color:var(--ink);}
+  .search-result .l{font-weight:700;font-size:13.5px;}
+  .search-result .r{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .search-empty{color:var(--ink-soft);font-size:13px;padding:10px 2px;}
+
+  footer{max-width:1500px;margin:0 auto;padding:0 24px 40px;color:var(--ink-soft);font-size:12px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-badge">AC</div>
+    <div>
+      <h1>Painel de Entregas — AutoClub Honda</h1>
+      <span>João Pessoa · Campina Grande · Patos</span>
+    </div>
+  </div>
+  <div class="actions" id="headerActions"></div>
+</header>
+
+<nav class="modetabs" id="modeTabs"></nav>
+<nav class="tabs" id="tabs"></nav>
+
+<main id="main"></main>
+
+<footer>Mockup navegável v0.5 — catálogo real de acessórios por modelo (WR-V, HR-V, City Sedan, City Hatchback), agendas com slots pra PDI, acessórios, serviços especiais, lavagem e checklist (preenchidas automaticamente ao agendar uma entrega), Painel do Dia com seletor de data e escolha do dia da entrega no cadastro. Dados de exemplo, sem persistência (recarregar reseta tudo). Logo provisória.</footer>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this) closeDrawer()">
+  <div class="drawer" id="drawer"></div>
+</div>
+
+<div class="modal-overlay" id="searchOverlay" onclick="if(event.target===this) closeSearch()">
+  <div class="modal">
+    <button class="close" onclick="closeSearch()">✕</button>
+    <h2>Buscar carro ou cliente</h2>
+    <div class="sub">Digite o nome do cliente, o modelo do carro ou o chassi</div>
+    <input type="text" id="searchInput" class="search-input" placeholder="Ex: Marcos Aguiar, HR-V, 9BW..." oninput="renderSearchResults()">
+    <div id="searchResults"></div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// PARÂMETROS CONFIRMADOS
+// Produção: seg-sex 8-12/14-18 (almoço 12-14), sáb 8-12 · Entrega: seg-sex
+// PDI 1h · Lavagem 1h (4/turno = 1 por slot de 1h) · Checklist 30min
+// Margem 1h · Preparador 1/loja (Sul divide com BR) · Instalador acessórios: BR e CG
+// Transferência: outra cidade 1 dia · Sul↔BR 1 turno
+// =====================================================================
+const UNIDADES = ["BR","Sul","CG","Patos"];
+const HORARIOS = {
+  BR: ["09:00","10:00","11:00","14:00","15:00","16:00"],
+  Sul: ["09:00","15:00"],
+  CG: ["09:00","10:00","15:00","16:00"],
+  Patos: ["09:00","15:00"]
+};
+const STAGE_LABELS = {pendente:"Pendente",andamento:"Em andamento",pronto:"Pronto",atrasado:"Atrasado"};
+const PDI_MIN=60, LAVAGEM_MIN=60, CHECKLIST_MIN=30, MARGEM_MIN=60;
+
+function pad2(n){ return String(n).padStart(2,"0"); }
+const CAL = (function(){
+  const days=[];
+  for(let i=0;i<45;i++){
+    const dt = new Date(2026,6,17+i);
+    const dow = dt.getDay();
+    if(dow===0) continue;
+    days.push({label: pad2(dt.getDate())+"/"+pad2(dt.getMonth()+1), dow,
+      periods: dow===6 ? [[480,720]] : [[480,720],[840,1080]]});
+  }
+  return days;
+})();
+const TODAY = CAL[0].label;
+const MOCK_NOW = {d:0, m:480};
+
+// slots
+const SLOTS30=[], SLOTS60=[], TURNOS=[];
+CAL.forEach((day,di)=>{
+  day.periods.forEach(p=>{
+    for(let m=p[0]; m+30<=p[1]; m+=30) SLOTS30.push({d:di,m});
+    for(let m=p[0]; m+60<=p[1]; m+=60) SLOTS60.push({d:di,m});
+    TURNOS.push({d:di, start:p[0], end:p[1], nome:p[0]<720?"Manhã":"Tarde", label:day.label});
+  });
+});
+function cmpCur(a,b){ return a.d!==b.d ? a.d-b.d : a.m-b.m; }
+function maxCur(a,b){ return cmpCur(a,b)>=0 ? a : b; }
+function normalize(cur){
+  const c={d:cur.d,m:cur.m};
+  while(c.d<CAL.length){
+    for(const p of CAL[c.d].periods){
+      if(c.m<p[0]){ c.m=p[0]; return c; }
+      if(c.m<p[1]) return c;
+    }
+    c.d++; c.m=0;
+  }
+  return c;
+}
+function addWork(cur,mins){
+  let c=normalize(cur);
+  while(mins>0 && c.d<CAL.length){
+    const p=CAL[c.d].periods.find(p=>c.m>=p[0]&&c.m<p[1]);
+    const take=Math.min(p[1]-c.m,mins);
+    c={d:c.d,m:c.m+take}; mins-=take;
+    if(mins>0) c=normalize(c);
+  }
+  return c;
+}
+function addCuraDias(cur,dias){ const c=normalize(cur); return normalize({d:c.d+dias,m:0}); }
+function turnoIdxAt(cur){
+  const c=normalize(cur);
+  for(let i=0;i<TURNOS.length;i++){
+    const t=TURNOS[i];
+    if(t.d===c.d && c.m>=t.start && c.m<t.end) return i;
+    if(t.d>c.d || (t.d===c.d && t.start>=c.m)) return i;
+  }
+  return -1;
+}
+function fmtMin(m){ return pad2(Math.floor(m/60))+":"+pad2(m%60); }
+function fmtCur(cur){ const c=normalize(cur); return CAL[c.d] ? CAL[c.d].label+" "+fmtMin(c.m) : "além do horizonte"; }
+function fmtDur(mins){
+  if(mins===0) return "imediato";
+  if(mins%60===0) return (mins/60)+"h";
+  if(mins<60) return mins+"min";
+  return Math.floor(mins/60)+"h"+pad2(mins%60);
+}
+
+// =====================================================================
+// CATÁLOGOS — acessórios REAIS por modelo (docs enviados por Lucas, 18/07)
+// itens com tempo "-" no doc = colocação imediata (0 min, não ocupa agenda)
+// =====================================================================
+const ACC_BY_MODEL = {
+  "WR-V": [
+    {nome:"Protetor lateral de para-choque frontal", min:30},
+    {nome:"Protetor lateral de para-choque traseiro", min:30},
+    {nome:"Prot. central para-choque frontal (borracha)", min:30},
+    {nome:"Prot. central para-choque traseiro (borracha)", min:30},
+    {nome:"Frisos laterais das portas com logo", min:40},
+    {nome:"Porca antifurto das rodas", min:10},
+    {nome:"Defletor de chuva", min:50},
+    {nome:"Automatizador de vidros", min:90},
+    {nome:"Bandeja de porta-malas", min:0},
+    {nome:"Soleira iluminada em LED", min:90},
+    {nome:"Tapetes de borracha", min:0},
+    {nome:"Protetor de cárter", min:60},
+    {nome:"Protetor de soleira em resina", min:40},
+    {nome:"Protetor de soleira em resina + filme protetor", min:60},
+    {nome:"Iluminação interna em LED branco", min:50},
+    {nome:"Iluminação de porta-malas", min:80},
+    {nome:"Ponteira de escapamento", min:30},
+    {nome:"Farol de neblina", min:110},
+    {nome:"Aplique inferior lateral", min:110},
+    {nome:"Aplique de para-choque traseiro", min:60},
+    {nome:"Filme protetor de maçaneta transparente", min:40},
+    {nome:"Trava antifurto de estepe", min:40},
+    {nome:"Para-barros", min:50},
+    {nome:"Alça de apoio porta-malas", min:60}
+  ],
+  "HR-V": [
+    {nome:"Protetor lateral de para-choque frontal", min:30},
+    {nome:"Protetor lateral de para-choque traseiro", min:30},
+    {nome:"Prot. central para-choque frontal (borracha)", min:30},
+    {nome:"Prot. central para-choque traseiro (borracha)", min:30},
+    {nome:"Frisos laterais das portas com logo", min:40},
+    {nome:"Porca antifurto das rodas", min:10},
+    {nome:"Defletor de chuva", min:50},
+    {nome:"Automatizador de vidros", min:90},
+    {nome:"Bandeja de porta-malas", min:0},
+    {nome:"Soleira iluminada em LED", min:90},
+    {nome:"Tapetes de borracha", min:0},
+    {nome:"Protetor de cárter", min:60},
+    {nome:"Protetor de soleira em metal", min:30},
+    {nome:"Protetor de soleira em metal + filme protetor", min:60},
+    {nome:"Iluminação interna em LED branco", min:50},
+    {nome:"Iluminação de porta-malas em LED", min:80},
+    {nome:"Ponteira de escapamento", min:30},
+    {nome:"Pedaleira esportiva", min:40},
+    {nome:"Aplique cromado de farol de neblina", min:80},
+    {nome:"Moldura cromada da tampa de porta-malas", min:20},
+    {nome:"Filme protetor de maçaneta transparente", min:40},
+    {nome:"Filme protetor de para-choque traseiro", min:40},
+    {nome:"Trava antifurto de estepe", min:50},
+    {nome:"Protetor interno de porta-malas (HR-V 2026)", min:60},
+    {nome:"Suporte de bicicleta (HR-V 2026)", min:20},
+    {nome:"Rack de teto (HR-V 2026)", min:50},
+    {nome:"Emblema e logo em cromo escurecido (EX/EXL)", min:110},
+    {nome:"Emblema e logo em cromo escurecido (Touring)", min:110}
+  ],
+  "City Sedan": [
+    {nome:"Protetor lateral de para-choque frontal", min:30},
+    {nome:"Protetor lateral de para-choque traseiro", min:30},
+    {nome:"Prot. central para-choque frontal (borracha)", min:30},
+    {nome:"Prot. central para-choque traseiro (borracha)", min:30},
+    {nome:"Frisos laterais das portas", min:40},
+    {nome:"Porca antifurto das rodas", min:10},
+    {nome:"Automatizador de vidros", min:90},
+    {nome:"Bandeja de porta-malas", min:0},
+    {nome:"Soleira iluminada em LED", min:90},
+    {nome:"Tapete de borracha", min:0},
+    {nome:"Protetor de cárter", min:90},
+    {nome:"Protetor de soleira em resina + filme protetor", min:60},
+    {nome:"Protetor de soleira em resina", min:30},
+    {nome:"Defletor de chuva", min:60},
+    {nome:"Iluminação interna", min:50},
+    {nome:"Pedaleira esportiva", min:50},
+    {nome:"Emblema lateral decorativo", min:30},
+    {nome:"Conjunto farol de neblina New City", min:110},
+    {nome:"Trava de estepe", min:10},
+    {nome:"Aerofólio perfil alto", min:150, obs:"pintura um dia antes"},
+    {nome:"Filme protetor da maçaneta transparente", min:40},
+    {nome:"Filme protetor de para-choque transparente", min:40}
+  ],
+  "City Hatchback": [
+    {nome:"Protetor lateral de para-choque frontal", min:30},
+    {nome:"Protetor lateral de para-choque traseiro", min:30},
+    {nome:"Prot. central para-choque frontal (borracha)", min:30},
+    {nome:"Prot. central para-choque traseiro (borracha)", min:30},
+    {nome:"Frisos laterais das portas", min:40},
+    {nome:"Porca antifurto das rodas", min:10},
+    {nome:"Automatizador de vidros", min:90},
+    {nome:"Bandeja de porta-malas", min:0},
+    {nome:"Soleira iluminada em LED", min:90},
+    {nome:"Tapete de borracha", min:0},
+    {nome:"Protetor de cárter", min:60},
+    {nome:"Protetor de soleira em resina + filme protetor", min:60},
+    {nome:"Protetor de soleira em resina", min:30},
+    {nome:"Defletor de chuva", min:60},
+    {nome:"Ponteira de escapamento", min:10},
+    {nome:"Iluminação interna", min:50},
+    {nome:"Pedaleira esportiva", min:30},
+    {nome:"Logos e emblema em cromo escurecido", min:90},
+    {nome:"Conjunto farol de neblina New City", min:90},
+    {nome:"Trava de estepe", min:10},
+    {nome:"Emblema lateral decorativo", min:15},
+    {nome:"Filme protetor da maçaneta transparente", min:40},
+    {nome:"Filme protetor de para-choque transparente", min:40}
+  ]
+};
+
+const HONDA_CATALOG = {
+  "WR-V": {versoes:["EX","EXL"], cores:["Branco Taffeta","Prata Cristal Metálico","Cinza Basalto Metálico","Preto Cristal Metálico","Azul Aurora Perolizado"]},
+  "HR-V": {versoes:["EX","EXL","Advance","Touring"], cores:["Branco Taffeta","Branco Topázio Perolizado","Prata Cristal Metálico","Cinza Basalto Metálico","Preto Cristal Metálico","Vermelho Supernova Perolizado"]},
+  "City Sedan": {versoes:["LX","EX","EXL","Touring"], cores:["Branco Taffeta","Branco Topázio Perolizado","Prata Cristal Metálico","Cinza Basalto Metálico","Preto Cristal Metálico","Vermelho Supernova Perolizado"]},
+  "City Hatchback": {versoes:["LX","EX","EXL","Touring","Touring Sport"], cores:["Branco Taffeta","Branco Topázio Perolizado","Prata Cristal Metálico","Cinza Basalto Metálico","Preto Cristal Metálico","Vermelho Supernova Perolizado"]},
+  "Civic Advanced Hybrid": {versoes:["Advanced Hybrid"], cores:["Cinza Basalto Metálico","Branco Taffeta","Preto Cristal Metálico","Prata Cristal Metálico"]},
+  "ZR-V": {versoes:["Touring"], cores:["Cinza Titanium Perolizado","Branco Taffeta","Preto Cristal Metálico","Prata Cristal Metálico"]},
+  "CR-V Advanced Hybrid": {versoes:["Advanced Hybrid"], cores:["Azul Astral Metálico","Branco Taffeta","Preto Cristal Metálico","Prata Cristal Metálico"]},
+  "Civic Type R": {versoes:["Type R"], cores:["Branco Championship","Vermelho Racing","Preto Cristal Metálico"]},
+  "Accord Advanced Hybrid": {versoes:["Advanced Hybrid"], cores:["Preto Cristal Metálico","Branco Taffeta","Prata Cristal Metálico"]}
+};
+
+const SPECIAL_SERVICES = [
+  {id:1, nome:"Película", turnos:1, curaDias:0, label:"3 horas de serviço"},
+  {id:2, nome:"Vitrificação", turnos:2, curaDias:1, label:"1 dia de serviço + 1 dia de cura"},
+  {id:3, nome:"Ionização", turnos:2, curaDias:1, label:"1 dia de serviço + 1 dia de cura"},
+  {id:4, nome:"Vitrificação dos bancos", turnos:1, curaDias:0, label:"1 turno"},
+  {id:5, nome:"Vitrificação das partes plásticas", turnos:1, curaDias:0, label:"1 turno"},
+  {id:6, nome:"Vitrificação dos vidros", turnos:1, curaDias:0, label:"1 turno"},
+  {id:7, nome:"Impermeabilização", turnos:1, curaDias:0, label:"1 turno"},
+  {id:8, nome:"PPF impacto", turnos:1, curaDias:0, label:"2 horas"},
+  {id:9, nome:"PPF frontal", turnos:8, curaDias:0, label:"4 dias"},
+  {id:10, nome:"PPF full", turnos:20, curaDias:0, label:"10 dias"}
+];
+
+// =====================================================================
+// AGENDAS POR RECURSO (auto-preenchidas ao agendar entrega)
+// PDI e Checklist: por preparador (BR+Sul juntos, CG, Patos)
+// Acessórios: por instalador (BR, CG) · Serviços: por baia · Lavagem: por posto
+// =====================================================================
+function prepGroup(u){ return u==="Sul" ? "BR" : u; }
+function accInst(u){ return (u==="BR"||u==="Sul") ? "BR" : "CG"; }
+const PREP_GROUPS = ["BR","CG","Patos"];
+const PREP_LABEL = {BR:"BR + Sul", CG:"CG", Patos:"Patos"};
+
+const PDI_BK = {BR:{}, CG:{}, Patos:{}};   // slot60Idx → label
+const CHK_BK = {BR:{}, CG:{}, Patos:{}};   // slot30Idx → label
+const ACC_BK = {BR:{}, CG:{}};             // slot30Idx → label
+const SPC_BK = {BR:{}, Sul:{}, CG:{}, Patos:{}}; // turnoIdx → {servico, carro}
+const LAV_BK = {BR:{}, Sul:{}, CG:{}, Patos:{}}; // slot60Idx → label
+const DLV_BK = {BR:{}, Sul:{}, CG:{}, Patos:{}}; // "dd/mm · hh:mm" → label
+
+function slot30At(d,m){ return SLOTS30.findIndex(s=>s.d===d&&s.m===m); }
+function slot60At(d,m){ return SLOTS60.findIndex(s=>s.d===d&&s.m===m); }
+function firstFree(slots, booked, cur){
+  for(let i=0;i<slots.length;i++){
+    const s=slots[i];
+    if(s.d<cur.d || (s.d===cur.d && s.m<cur.m)) continue;
+    if(!booked[i]) return i;
+  }
+  return -1;
+}
+function firstFreeRun30(booked, cur, n){
+  for(let i=0;i<=SLOTS30.length-n;i++){
+    const s=SLOTS30[i];
+    if(s.d<cur.d || (s.d===cur.d && s.m<cur.m)) continue;
+    let ok=true;
+    for(let j=0;j<n;j++){ if(booked[i+j]){ok=false;break;} }
+    if(ok) return i;
+  }
+  return -1;
+}
+function findServiceRun(unit, fromT, n){
+  for(let i=Math.max(0,fromT); i<=TURNOS.length-n; i++){
+    let ok=true;
+    for(let j=0;j<n;j++){ if(SPC_BK[unit][i+j]){ok=false;break;} }
+    if(ok) return i;
+  }
+  return -1;
+}
+
+// ---------- carros (seed) ----------
+const CARROS = [
+  {id:1, unidade:"BR", modelo:"HR-V", versao:"EXL", anoModelo:"2025/2026", cor:"Prata Cristal Metálico", chassi:"9BWHR2100R0000101", cliente:"Marcos Aguiar", vendedor:"Ana Beatriz", origem:"Showroom",
+   emTransito:false, pdi:"andamento", acessorios:"pendente", servicos:"pronto", lavagem:"pendente", checklist:"pendente",
+   entrega:"18/07 · 15:00", retirado:false, plan:{accMin:60, servIds:[], transferTurnos:0, accItens:["Frisos laterais das portas com logo","Suporte de bicicleta (HR-V 2026)"]},
+   emplacamento:{modo:"AutoClub", guias_emitidas:true, guias_pagas:true, entrada_detran:false, documento_emitido:false, placa_instalada:false},
+   log:[{ts:"16/07/2026 09:12", autor:"Administrativo", texto:"Carro cadastrado no sistema.", foto:false}]},
+  {id:2, unidade:"BR", modelo:"City Sedan", versao:"Touring", anoModelo:"2026/2026", cor:"Cinza Basalto Metálico", chassi:"9BWCS2100R0000202", cliente:"Renata Lins", vendedor:"Carlos Eduardo", origem:"VD",
+   emTransito:false, pdi:"pronto", acessorios:"atrasado", servicos:"pronto", lavagem:"pendente", checklist:"pendente",
+   entrega:"17/07 · 16:00", retirado:false, plan:{accMin:90, servIds:[], transferTurnos:0, accItens:["Automatizador de vidros"]},
+   emplacamento:{modo:"Cliente"},
+   log:[{ts:"16/07/2026 14:30", autor:"Acessórios", texto:"Peça errada enviada pela distribuidora, aguardando reposição.", foto:false}]},
+  {id:3, unidade:"BR", modelo:"City Sedan", versao:"EXL", anoModelo:"2025/2026", cor:"Vermelho Supernova Perolizado", chassi:"9BWCS2100R0000303", cliente:"Diego Barbosa", vendedor:"Ana Beatriz", origem:"Showroom",
+   emTransito:false, pdi:"pronto", acessorios:"pronto", servicos:"pronto", lavagem:"andamento", checklist:"pendente",
+   entrega:"17/07 · 14:00", retirado:false, plan:{accMin:0, servIds:[2], transferTurnos:0, accItens:[]},
+   emplacamento:{modo:"AutoClub", guias_emitidas:true, guias_pagas:true, entrada_detran:true, documento_emitido:false, placa_instalada:false},
+   log:[]},
+  {id:4, unidade:"BR", modelo:"CR-V Advanced Hybrid", versao:"Advanced Hybrid", anoModelo:"2026/2026", cor:"Azul Astral Metálico", chassi:"9BWCV2100R0000404", cliente:"Patrícia Nunes", vendedor:"Carlos Eduardo", origem:"VD",
+   emTransito:false, pdi:"pronto", acessorios:"pronto", servicos:"pronto", lavagem:"pronto", checklist:"pronto",
+   entrega:"17/07 · 11:00", retirado:false, plan:{accMin:0, servIds:[], transferTurnos:0, accItens:[]},
+   emplacamento:{modo:"AutoClub", guias_emitidas:true, guias_pagas:true, entrada_detran:true, documento_emitido:true, placa_instalada:true},
+   log:[{ts:"17/07/2026 08:40", autor:"Preparador/Entregador", texto:"Checklist final ok, carro impecável.", foto:true}]},
+  {id:5, unidade:"Sul", modelo:"WR-V", versao:"EXL", anoModelo:"2025/2026", cor:"Azul Aurora Perolizado", chassi:"9BWWRV100R0000505", cliente:"Felipe Rocha", vendedor:"Juliana Prado", origem:"Showroom",
+   emTransito:false, pdi:"pendente", acessorios:"pendente", servicos:"pronto", lavagem:"pendente", checklist:"pendente",
+   entrega:"21/07 · 09:00", retirado:false, plan:{accMin:50, servIds:[], transferTurnos:0, accItens:["Defletor de chuva"]},
+   emplacamento:{modo:"AutoClub", guias_emitidas:false, guias_pagas:false, entrada_detran:false, documento_emitido:false, placa_instalada:false},
+   log:[]},
+  {id:6, unidade:"Sul", modelo:"HR-V", versao:"EX", anoModelo:"2025/2026", cor:"Preto Cristal Metálico", chassi:"9BWHR2100R0000606", cliente:"Camila Duarte", vendedor:"Juliana Prado", origem:"VD",
+   emTransito:false, pdi:"pronto", acessorios:"pronto", servicos:"atrasado", lavagem:"pendente", checklist:"pendente",
+   entrega:"17/07 · 15:00", retirado:false, plan:{accMin:0, servIds:[1], transferTurnos:0, accItens:[]},
+   emplacamento:{modo:"Cliente"},
+   log:[]},
+  {id:7, unidade:"CG", modelo:"City Hatchback", versao:"Touring", anoModelo:"2026/2026", cor:"Branco Taffeta", chassi:"9BWCH2100R0000707", cliente:"João Vitor Mendes", vendedor:"Rodrigo Alves", origem:"Showroom",
+   emTransito:false, pdi:"pronto", acessorios:"pronto", servicos:"pronto", lavagem:"pronto", checklist:"andamento",
+   entrega:"17/07 · 16:00", retirado:false, plan:{accMin:0, servIds:[4], transferTurnos:0, accItens:[]},
+   emplacamento:{modo:"AutoClub", guias_emitidas:true, guias_pagas:true, entrada_detran:true, documento_emitido:true, placa_instalada:false},
+   log:[]},
+  {id:8, unidade:"CG", modelo:"City Hatchback", versao:"Touring Sport", anoModelo:"2025/2026", cor:"Preto Cristal Metálico", chassi:"9BWCH2100R0000808", cliente:"Bruna Sales", vendedor:"Rodrigo Alves", origem:"VD",
+   emTransito:false, pdi:"pronto", acessorios:"andamento", servicos:"pronto", lavagem:"pendente", checklist:"pendente",
+   entrega:"20/07 · 09:00", retirado:false, plan:{accMin:120, servIds:[], transferTurnos:0, accItens:["Soleira iluminada em LED","Pedaleira esportiva"]},
+   emplacamento:{modo:"AutoClub", guias_emitidas:true, guias_pagas:false, entrada_detran:false, documento_emitido:false, placa_instalada:false},
+   log:[]},
+  {id:9, unidade:"Patos", modelo:"HR-V", versao:"EX", anoModelo:"2025/2026", cor:"Branco Taffeta", chassi:"9BWHR2100R0000909", cliente:"Igor Cavalcanti", vendedor:"Sabrina Alencar", origem:"Showroom",
+   emTransito:false, pdi:"pronto", acessorios:"pronto", servicos:"pronto", lavagem:"pronto", checklist:"pronto",
+   entrega:"16/07 · 15:00", retirado:true, plan:{accMin:0, servIds:[], transferTurnos:0, accItens:[]},
+   emplacamento:{modo:"AutoClub", guias_emitidas:true, guias_pagas:true, entrada_detran:true, documento_emitido:true, placa_instalada:true},
+   log:[]},
+  {id:10, unidade:"Patos", modelo:"WR-V", versao:"EX", anoModelo:"2025/2026", cor:"Prata Cristal Metálico", chassi:"9BWWRV100R0001010", cliente:"Sabrina Alencar", vendedor:"Sabrina Alencar", origem:"VD",
+   emTransito:false, pdi:"atrasado", acessorios:"pendente", servicos:"pronto", lavagem:"pendente", checklist:"pendente",
+   entrega:"17/07 · 09:00", retirado:false, plan:{accMin:30, servIds:[], transferTurnos:0, accItens:["Ponteira de escapamento"]},
+   emplacamento:{modo:"Cliente"},
+   log:[]},
+  {id:11, unidade:"BR", modelo:"ZR-V", versao:"Touring", anoModelo:"2026/2026", cor:"Cinza Titanium Perolizado", chassi:"9BWZRV100R0001111", cliente:"Eduardo Melo", vendedor:"Ana Beatriz", origem:"Showroom",
+   emTransito:true, previsaoChegada:"20/07", pdi:"pendente", acessorios:"pronto", servicos:"pronto", lavagem:"pendente", checklist:"pendente",
+   entrega:"— a agendar", retirado:false, plan:{accMin:0, servIds:[], transferTurnos:0, accItens:[]},
+   emplacamento:{modo:"AutoClub", guias_emitidas:false, guias_pagas:false, entrada_detran:false, documento_emitido:false, placa_instalada:false},
+   log:[{ts:"16/07/2026 10:00", autor:"Administrativo", texto:"Carro cadastrado — em trânsito, previsão de chegada 20/07.", foto:false}]}
+];
+
+// seeds de ocupação (exemplos pra agenda não nascer vazia)
+(function seed(){
+  const s60 = slot60At; const s30 = slot30At;
+  PDI_BK.BR[s60(0,480)] = "HR-V — Marcos";
+  PDI_BK.Patos[s60(0,480)] = "WR-V — Sabrina";
+  ACC_BK.BR[s30(0,540)] = "City Sedan — Renata"; ACC_BK.BR[s30(0,570)] = "City Sedan — Renata"; ACC_BK.BR[s30(0,600)] = "City Sedan — Renata";
+  ACC_BK.CG[s30(0,480)] = "City Hatch — Bruna"; ACC_BK.CG[s30(0,510)] = "City Hatch — Bruna"; ACC_BK.CG[s30(0,540)] = "City Hatch — Bruna"; ACC_BK.CG[s30(0,570)] = "City Hatch — Bruna";
+  SPC_BK.BR[0] = {servico:"Vitrificação", carro:"City Sedan — Diego"};
+  SPC_BK.BR[1] = {servico:"Vitrificação", carro:"City Sedan — Diego"};
+  SPC_BK.CG[0] = {servico:"Vitrif. bancos", carro:"City Hatch — João Vitor"};
+  LAV_BK.BR[s60(0,600)] = "City Sedan — Diego";
+  LAV_BK.CG[s60(0,540)] = "City Hatch — João Vitor";
+  CHK_BK.CG[s30(0,600)] = "City Hatch — João Vitor";
+  // entregas já marcadas ocupam o slot de entrega
+  CARROS.forEach(c=>{
+    if(c.entrega && c.entrega.includes(" · ")) DLV_BK[c.unidade][c.entrega] = c.modelo+" — "+c.cliente.split(" ")[0];
+  });
+})();
+
+// =====================================================================
+// MOTOR DE CÁLCULO + RESERVA DE SLOTS
+// =====================================================================
+function shortLabel(car){ return car.modelo+" — "+car.cliente.split(" ")[0]; }
+function computeSchedule(car, startCur, commit){
+  const unit = car.unidade;
+  const plan = car.plan || {accMin:0, servIds:[], transferTurnos:0};
+  const steps = [];
+  const label = shortLabel(car);
+  let cur = normalize(startCur);
+
+  if(plan.transferTurnos > 0){
+    cur = addWork(cur, plan.transferTurnos*240);
+    steps.push("Transferência até "+unit+" ("+(plan.transferTurnos===1?"1 turno":"1 dia")+") → chega "+fmtCur(cur));
+  }
+
+  // PDI — slot de 1h na agenda do preparador
+  const pg = prepGroup(unit);
+  const pdiIdx = firstFree(SLOTS60, PDI_BK[pg], cur);
+  if(pdiIdx<0) return {error:"Agenda de PDI ("+PREP_LABEL[pg]+") sem slot livre no horizonte."};
+  const pdiEnd = {d:SLOTS60[pdiIdx].d, m:SLOTS60[pdiIdx].m+60};
+  steps.push("PDI (1h, preparador "+PREP_LABEL[pg]+") → "+fmtCur(SLOTS60[pdiIdx])+" às "+fmtMin(pdiEnd.m));
+  if(commit) PDI_BK[pg][pdiIdx] = label;
+
+  // Acessórios — slots de 30min na agenda do instalador (paralelo aos serviços)
+  let accEnd = pdiEnd;
+  if(plan.accMin > 0){
+    const inst = accInst(unit);
+    const n = Math.ceil(plan.accMin/30);
+    const runStart = firstFreeRun30(ACC_BK[inst], pdiEnd, n);
+    if(runStart<0) return {error:"Agenda de acessórios do instalador "+inst+" sem janela de "+fmtDur(plan.accMin)+" no horizonte."};
+    const last = SLOTS30[runStart+n-1];
+    accEnd = {d:last.d, m:last.m+30};
+    steps.push("Acessórios ("+fmtDur(plan.accMin)+", instalador "+inst+") → "+fmtCur(SLOTS30[runStart])+" às "+fmtCur(accEnd).split(" ")[1]+" de "+CAL[accEnd.d].label);
+    if(commit){ for(let j=0;j<n;j++) ACC_BK[inst][runStart+j] = label; }
+  }
+
+  // Serviços especiais — turnos na baia da unidade, em sequência
+  let servCur = pdiEnd;
+  for(const sid of (plan.servIds||[])){
+    const svc = SPECIAL_SERVICES.find(s=>s.id===sid);
+    const fromT = turnoIdxAt(servCur);
+    if(fromT<0) return {error:"Sem turnos no horizonte para "+svc.nome+"."};
+    const startT = findServiceRun(unit, fromT, svc.turnos);
+    if(startT<0) return {error:"Agenda de serviços de "+unit+" sem janela para "+svc.nome+" ("+svc.turnos+" turnos)."};
+    const endT = startT + svc.turnos - 1;
+    servCur = {d:TURNOS[endT].d, m:TURNOS[endT].end};
+    let txt = svc.nome+" ("+svc.label+") → "+TURNOS[startT].label+" "+TURNOS[startT].nome+" até "+TURNOS[endT].label+" "+TURNOS[endT].nome;
+    if(svc.curaDias>0){ servCur = addCuraDias(servCur, svc.curaDias); txt += " + cura → liberado "+fmtCur(servCur); }
+    steps.push(txt);
+    if(commit){ for(let j=0;j<svc.turnos;j++) SPC_BK[unit][startT+j] = {servico:svc.nome, carro:label}; }
+  }
+  const parEnd = maxCur(maxCur(accEnd, servCur), pdiEnd);
+
+  // Lavagem — slot de 1h no posto (4/turno = 1 por slot de hora)
+  const lavIdx = firstFree(SLOTS60, LAV_BK[unit], parEnd);
+  if(lavIdx<0) return {error:"Agenda da lavagem de "+unit+" sem slot no horizonte."};
+  const lavEnd = {d:SLOTS60[lavIdx].d, m:SLOTS60[lavIdx].m+60};
+  steps.push("Lavagem (1h) → "+fmtCur(SLOTS60[lavIdx])+" às "+fmtMin(lavEnd.m));
+  if(commit) LAV_BK[unit][lavIdx] = label;
+
+  // Checklist — slot de 30min do preparador
+  const chkIdx = firstFree(SLOTS30, CHK_BK[pg], lavEnd);
+  if(chkIdx<0) return {error:"Agenda de checklist ("+PREP_LABEL[pg]+") sem slot no horizonte."};
+  const ready = {d:SLOTS30[chkIdx].d, m:SLOTS30[chkIdx].m+30};
+  steps.push("Checklist final (30min, preparador "+PREP_LABEL[pg]+") → carro pronto "+fmtCur(ready));
+  if(commit) CHK_BK[pg][chkIdx] = label;
+
+  // margem + opções de entrega (seg-sex, slots livres)
+  const target = addWork(ready, MARGEM_MIN);
+  const options = [];
+  for(let d=target.d; d<CAL.length && options.length<8; d++){
+    if(CAL[d].dow===6) continue;
+    for(const h of HORARIOS[unit]){
+      if(options.length>=8) break;
+      const m = parseInt(h.slice(0,2),10)*60 + parseInt(h.slice(3),10);
+      if(d===target.d && m<target.m) continue;
+      const lbl = CAL[d].label+" · "+h;
+      if(DLV_BK[unit][lbl]) continue;
+      options.push(lbl);
+    }
+  }
+  if(!options.length) return {error:"Nenhum horário de entrega livre no horizonte."};
+  steps.push("Margem de segurança (1h) → primeiro horário livre de "+unit+": "+options[0]);
+
+  return {options, ready, steps};
+}
+function confirmSchedule(carId, chosenLabel){
+  const car = CARROS.find(c=>c.id===carId);
+  const res = computeSchedule(car, MOCK_NOW, true);
+  if(res.error) return res;
+  const slot = (chosenLabel && res.options.includes(chosenLabel)) ? chosenLabel : res.options[0];
+  car.entrega = slot;
+  DLV_BK[car.unidade][slot] = shortLabel(car);
+  car.log.push({ts:"17/07/2026 (simulação)", autor:"Administrativo", texto:"Entrega agendada para "+slot+" (carro pronto previsto: "+fmtCur(res.ready)+" + margem 1h). Slots de PDI, acessórios, serviços, lavagem e checklist reservados nas agendas.", foto:false});
+  return {...res, slot};
+}
+function parseEntrega(label){
+  const parts = (label||"").split(" · ");
+  if(parts.length!==2) return null;
+  const d = CAL.findIndex(day=>day.label===parts[0]);
+  if(d<0) return null;
+  return {d, m: parseInt(parts[1].slice(0,2),10)*60 + parseInt(parts[1].slice(3),10)};
+}
+function recalcDelivery(carId){
+  const car = CARROS.find(c=>c.id===carId);
+  const plan = car.plan || {accMin:0, servIds:[], transferTurnos:0};
+  let work=0, cura=0;
+  if(car.pdi!=="pronto") work += PDI_MIN;
+  const accRem = (car.acessorios!=="pronto") ? plan.accMin : 0;
+  let servRem = 0;
+  if(car.servicos!=="pronto"){
+    (plan.servIds||[]).forEach(sid=>{ const s=SPECIAL_SERVICES.find(x=>x.id===sid); servRem += s.turnos*240; cura += s.curaDias; });
+  }
+  work += Math.max(accRem, servRem);
+  if(car.lavagem!=="pronto") work += LAVAGEM_MIN;
+  if(car.checklist!=="pronto") work += CHECKLIST_MIN;
+  let ready = addWork(MOCK_NOW, work);
+  if(cura>0) ready = addCuraDias(ready, cura);
+  const target = addWork(ready, MARGEM_MIN);
+  let slot=null;
+  outer:
+  for(let d=target.d; d<CAL.length; d++){
+    if(CAL[d].dow===6) continue;
+    for(const h of HORARIOS[car.unidade]){
+      const m = parseInt(h.slice(0,2),10)*60 + parseInt(h.slice(3),10);
+      if(d===target.d && m<target.m) continue;
+      const lbl = CAL[d].label+" · "+h;
+      if(DLV_BK[car.unidade][lbl] && DLV_BK[car.unidade][lbl]!==shortLabel(car)) continue;
+      slot = lbl; break outer;
+    }
+  }
+  if(!slot) return null;
+  const old = car.entrega;
+  const curS = parseEntrega(old), novoS = parseEntrega(slot);
+  if(curS && novoS && (novoS.d<curS.d || (novoS.d===curS.d && novoS.m<=curS.m))){
+    car.log.push({ts:"17/07/2026 (simulação)", autor:"Sistema", texto:"Recálculo por atraso: ainda dá pra cumprir "+old+" — horário mantido.", foto:false});
+    return {label:old, mantido:true};
+  }
+  delete DLV_BK[car.unidade][old];
+  car.entrega = slot;
+  DLV_BK[car.unidade][slot] = shortLabel(car);
+  car.log.push({ts:"17/07/2026 (simulação)", autor:"Sistema", texto:"Entrega recalculada por atraso: era "+old+", novo horário "+slot+". Avisar o cliente.", foto:false});
+  return {label:slot};
+}
+
+// =====================================================================
+// UI
+// =====================================================================
+let mode="backoffice", painelUnidade="todas", painelDia=TODAY;
+let backofficeTab="novo", operatorStage="pdi";
+let agStage="pdi", agRes="BR";
+let agendaMsg=null, pendingSchedule=null, drawerSchedule=null;
+
+function computeColuna(car){
+  if(car.retirado) return "entregue";
+  if(car.emTransito) return "transito";
+  const st=["pdi","acessorios","servicos","lavagem","checklist"];
+  if(st.every(s=>car[s]==="pronto")) return "pronto";
+  if(car.pdi==="pendente") return "aguardando";
+  if(car.pdi!=="pronto") return "pdi";
+  if(car.acessorios!=="pronto" || car.servicos!=="pronto") return "paralelo";
+  if(car.lavagem!=="pronto") return "lavagem";
+  return "checklist";
+}
+function isAtrasado(car){ return ["pdi","acessorios","servicos","lavagem","checklist"].some(s=>car[s]==="atrasado"); }
+function statusInfo(car){
+  if(car.retirado) return {label:"Entregue", cls:"entregue"};
+  if(car.emTransito) return {label:"Em trânsito", cls:"andamento"};
+  if(["pdi","acessorios","servicos","lavagem","checklist"].every(s=>car[s]==="pronto")) return {label:"Pronto p/ retirada", cls:"pronto"};
+  if(isAtrasado(car)) return {label:"Atrasado", cls:"atrasado"};
+  return {label:"Em preparação", cls:"andamento"};
+}
+function nextCarId(){ return Math.max(...CARROS.map(c=>c.id)) + 1; }
+
+const COLUMNS = [
+  {key:"transito", label:"Em trânsito"},
+  {key:"aguardando", label:"Aguardando início (pátio)"},
+  {key:"pdi", label:"PDI"},
+  {key:"paralelo", label:"Acessórios + Serviços"},
+  {key:"lavagem", label:"Lavagem"},
+  {key:"checklist", label:"Checklist"},
+  {key:"pronto", label:"Pronto p/ entrega"},
+  {key:"entregue", label:"Entregue"}
+];
+// ordem lógica do processo
+const STAGE_TABS = [
+  ["pdi","1. PDI","Preparador/Entregador"],
+  ["acessorios","2. Acessórios","Acessórios"],
+  ["servicos","3. Serviços Especiais","Serviços Especiais"],
+  ["lavagem","4. Lavagem","Preparador/Entregador"],
+  ["checklist","5. Checklist Final","Preparador/Entregador"]
+];
+// trava de dependência entre etapas
+function stageGate(car, stage){
+  if(stage==="pdi") return {ok:true};
+  if(stage==="acessorios" || stage==="servicos"){
+    if(car.pdi!=="pronto") return {ok:false, why:"aguardando PDI"};
+    return {ok:true};
+  }
+  if(stage==="lavagem"){
+    if(car.pdi!=="pronto") return {ok:false, why:"aguardando PDI"};
+    if(car.acessorios!=="pronto") return {ok:false, why:"aguardando acessórios"};
+    if(car.servicos!=="pronto") return {ok:false, why:"aguardando serviços especiais"};
+    return {ok:true};
+  }
+  if(stage==="checklist"){
+    if(car.pdi!=="pronto"||car.acessorios!=="pronto"||car.servicos!=="pronto"||car.lavagem!=="pronto")
+      return {ok:false, why:"aguardando etapas anteriores"};
+    return {ok:true};
+  }
+  return {ok:true};
+}
+
+function renderModeTabs(){
+  document.getElementById("modeTabs").innerHTML = `
+    <button class="modebtn ${mode==='painel'?'active':''}" onclick="setMode('painel')">📺 Painel do Dia</button>
+    <button class="modebtn ${mode==='backoffice'?'active':''}" onclick="setMode('backoffice')">🛠️ Backoffice</button>
+    <span class="simclock">🕗 Relógio da simulação: sex ${TODAY}, 08:00 · produção seg-sex 8-12/14-18, sáb 8-12</span>`;
+}
+function setMode(m){ mode=m; renderAll(); }
+function renderSecondaryTabs(){
+  const tabs = document.getElementById("tabs");
+  if(mode==="painel"){
+    const items = [["todas","Todas"], ...UNIDADES.map(u=>[u,u])];
+    tabs.innerHTML = items.map(([k,l])=>`<button class="${painelUnidade===k?'active':''}" onclick="setPainelUnidade('${k}')">${l}</button>`).join("");
+  } else {
+    const items = [["novo","+ Novo Carro"], ["visao","Visão Geral"], ...UNIDADES.map(u=>[u,u]),
+      ["operador","Painel do Operador"], ["agendas","Agendas"]];
+    tabs.innerHTML = items.map(([k,l])=>`<button class="${backofficeTab===k?'active':''}" onclick="setBackofficeTab('${k}')">${l}</button>`).join("");
+  }
+}
+function setPainelUnidade(u){ painelUnidade=u; renderMain(); }
+function setBackofficeTab(t){ backofficeTab=t; agendaMsg=null; renderMain(); }
+function renderHeaderActions(){
+  document.getElementById("headerActions").innerHTML = `
+    <span class="badge-draft">Esboço v0.5 — dados fictícios</span>
+    <button class="btn btn-ghost" onclick="openSearch()">🔍 Buscar</button>`;
+}
+function renderAll(){ renderModeTabs(); renderSecondaryTabs(); renderHeaderActions(); renderMain(); }
+function renderMain(){
+  const main = document.getElementById("main");
+  if(mode==="painel"){
+    const deliveryDays = CAL.filter(d=>d.dow>=1&&d.dow<=5).slice(0,8);
+    main.innerHTML = `
+      <div class="painel-dia">
+        <div class="painel-dia-head">
+          <div class="painel-dia-title">Entregas de ${painelDia===TODAY?'hoje ('+TODAY+')':painelDia} ${painelUnidade!=='todas' ? '— unidade '+painelUnidade : '— todas as unidades'}</div>
+          <div class="clock" id="clock"></div>
+        </div>
+        <div class="daychips">
+          ${deliveryDays.map(d=>`<button class="daychip ${painelDia===d.label?'on':''}" onclick="setPainelDia('${d.label}')">${d.label===TODAY?'Hoje':d.label}</button>`).join("")}
+        </div>
+        ${renderPainelDia(painelUnidade, painelDia)}
+      </div>`;
+    tickClock();
+  } else {
+    if(backofficeTab==="novo") main.innerHTML = renderNovoCarro();
+    else if(backofficeTab==="visao") main.innerHTML = renderOverview();
+    else if(UNIDADES.includes(backofficeTab)) main.innerHTML = renderUnit(backofficeTab);
+    else if(backofficeTab==="operador") main.innerHTML = renderOperador();
+    else if(backofficeTab==="agendas") main.innerHTML = renderAgendas();
+  }
+}
+function setPainelDia(d){ painelDia=d; renderMain(); }
+function tickClock(){ const el=document.getElementById("clock"); if(el) el.textContent = new Date().toLocaleTimeString("pt-BR"); }
+setInterval(tickClock, 1000);
+
+// ---------- Painel do Dia ----------
+function renderPainelDia(unidade, dia){
+  let cars = CARROS.filter(c=>c.entrega.split(" · ")[0]===dia);
+  if(unidade && unidade!=="todas") cars = cars.filter(c=>c.unidade===unidade);
+  cars = cars.slice().sort((a,b)=> a.entrega.localeCompare(b.entrega));
+  if(!cars.length) return `<div class="empty-state">Nenhuma entrega marcada para ${dia}${unidade!=='todas' ? ' na unidade '+unidade : ''}.</div>`;
+  const showU = unidade==="todas";
+  const rows = cars.map(c=>{
+    const st = statusInfo(c);
+    return `<tr class="board-row ${isAtrasado(c)?'atrasado':''}">
+      <td class="col-hora">${c.entrega.split(" · ")[1]}</td>
+      ${showU?`<td>${c.unidade}</td>`:""}
+      <td>${c.cliente}</td>
+      <td>${c.modelo}<br><span class="cap-label">${c.versao||''}</span></td>
+      <td>${c.cor||'—'}</td>
+      <td>${c.vendedor||'—'}</td>
+      <td style="font-family:monospace;font-size:11.5px;">${c.chassi||'—'}</td>
+      <td class="col-status"><span class="pill pill-lg ${st.cls}">${st.label}</span></td>
+    </tr>`;
+  }).join("");
+  return `<table class="board-table">
+    <thead><tr><th>Horário</th>${showU?"<th>Unidade</th>":""}<th>Cliente</th><th>Carro</th><th>Cor</th><th>Vendedor</th><th>Chassi</th><th>Status</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+
+// ---------- Novo Carro ----------
+function renderNovoCarro(){
+  return `
+    <div class="section-title">Lançar novo carro e agendar entrega</div>
+    <div class="hint">O sistema calcula o dia ideal e deixa você escolher um horário mais na frente se preferir. Acessórios agora vêm do catálogo real por modelo (WR-V, HR-V, City Sedan, City Hatchback — os demais modelos não têm acessórios).</div>
+    <div class="nc-grid">
+      <div class="nc-card">
+        <h4>1. Origem e dados do carro</h4>
+        <div class="sim-row"><label>Origem</label>
+          <select id="ncOrigem" onchange="ncSetOrigem(this.value)">
+            <option value="">Selecione...</option>
+            <option value="Showroom">Showroom (upload do pedido)</option>
+            <option value="VD">VD (lançamento manual)</option>
+          </select>
+        </div>
+        <div id="ncShowroomUpload" style="display:none;margin-bottom:10px;">
+          <button class="btn" style="background:#fff;border:1px solid var(--line);color:var(--ink);" onclick="ncSimulateUpload()">📄 Selecionar pedido (upload)</button>
+          <div id="ncUploadMsg"></div>
+        </div>
+        <div class="sim-row"><label>Modelo</label>
+          <select id="ncModelo" onchange="ncSetModelo(this.value)">
+            <option value="">Selecione...</option>
+            ${Object.keys(HONDA_CATALOG).map(m=>`<option value="${m}">${m}</option>`).join("")}
+          </select>
+        </div>
+        <div class="sim-row"><label>Versão</label><select id="ncVersao"><option value="">Selecione o modelo antes</option></select></div>
+        <div class="sim-row"><label>Ano/Modelo</label><input id="ncAno" type="text" value="2025/2026"></div>
+        <div class="sim-row"><label>Cor</label><select id="ncCor"><option value="">Selecione o modelo antes</option></select></div>
+        <div class="sim-row"><label>Chassi</label><input id="ncChassi" type="text" placeholder="9BW..."></div>
+        <div class="sim-row"><label>Cliente</label><input id="ncCliente" type="text" placeholder="Nome do cliente"></div>
+        <div class="sim-row"><label>Vendedor</label><input id="ncVendedor" type="text" placeholder="Nome do vendedor"></div>
+        <div class="sim-row"><label>Unid. entrega</label><select id="ncUnidade">${UNIDADES.map(u=>`<option value="${u}">${u}</option>`).join("")}</select></div>
+      </div>
+
+      <div class="nc-card">
+        <h4>2. Onde o carro está agora?</h4>
+        <div class="sim-row"><label>Situação</label>
+          <select id="ncLocal" onchange="ncSetLocal(this.value)">
+            <option value="patio-entrega">No pátio da unidade de entrega</option>
+            <option value="patio-outra">No pátio de outra unidade</option>
+            <option value="transito">Em trânsito</option>
+          </select>
+        </div>
+        <div id="ncOutraWrap" style="display:none;">
+          <div class="sim-row"><label>Qual unidade</label>
+            <select id="ncUnidadeAtual">${UNIDADES.map(u=>`<option value="${u}">${u}</option>`).join("")}</select>
+          </div>
+          <div class="hint" style="margin:0;">Sul↔BR = 1 turno · entre cidades = 1 dia (entra no cálculo).</div>
+        </div>
+        <div id="ncChegadaWrap" style="display:none;">
+          <div class="sim-row"><label>Previsão</label><input id="ncChegada" type="text" placeholder="Ex: 20/07"></div>
+          <div class="hint" style="margin:0;">Em trânsito o agendamento fica bloqueado até o ADM marcar a chegada na ficha.</div>
+        </div>
+        <h4 style="margin-top:16px;">3. Emplacamento</h4>
+        <div class="sim-row"><label>Modalidade</label>
+          <select id="ncEmplacamento">
+            <option value="AutoClub">Feito pela AutoClub (abre checklist)</option>
+            <option value="Externo">Externo — por conta do cliente</option>
+          </select>
+        </div>
+        <h4 style="margin-top:16px;">5. Serviços especiais</h4>
+        <div class="acc-list">
+          ${SPECIAL_SERVICES.map(s=>`<label class="nc-check"><input type="checkbox" value="${s.id}" class="ncServico"> ${s.nome} <span class="cap-label">(${s.label})</span></label>`).join("")}
+        </div>
+      </div>
+
+      <div class="nc-card">
+        <h4>4. Acessórios <span class="cap-label">(catálogo real por modelo)</span></h4>
+        <div id="ncAccWrap"><div class="hint" style="margin:0;">Selecione o modelo do carro pra listar os acessórios disponíveis.</div></div>
+      </div>
+    </div>
+
+    <div class="box" style="margin-top:16px;max-width:760px;">
+      <h4>Cadastro e agendamento</h4>
+      <button class="btn btn-primary" onclick="ncCadastrar()">Cadastrar carro e calcular entrega</button>
+      <div id="ncMsg" class="agenda-msg"></div>
+      <div id="ncSchedule"></div>
+    </div>`;
+}
+function ncSetOrigem(v){ document.getElementById("ncShowroomUpload").style.display = v==="Showroom"?"block":"none"; }
+function ncSetLocal(v){
+  document.getElementById("ncOutraWrap").style.display = v==="patio-outra"?"block":"none";
+  document.getElementById("ncChegadaWrap").style.display = v==="transito"?"block":"none";
+}
+function ncSetModelo(modelo){
+  const info = HONDA_CATALOG[modelo];
+  const vs = document.getElementById("ncVersao"), cs = document.getElementById("ncCor");
+  if(!info){
+    vs.innerHTML='<option value="">Selecione o modelo antes</option>';
+    cs.innerHTML='<option value="">Selecione o modelo antes</option>';
+  } else {
+    vs.innerHTML = info.versoes.map(v=>`<option value="${v}">${v}</option>`).join("");
+    cs.innerHTML = info.cores.map(c=>`<option value="${c}">${c}</option>`).join("");
+  }
+  const wrap = document.getElementById("ncAccWrap");
+  const list = ACC_BY_MODEL[modelo];
+  if(!modelo){ wrap.innerHTML = '<div class="hint" style="margin:0;">Selecione o modelo do carro pra listar os acessórios disponíveis.</div>'; return; }
+  if(!list){ wrap.innerHTML = '<div class="warn-inline">Este modelo não tem acessórios no catálogo — etapa de acessórios será pulada.</div>'; return; }
+  wrap.innerHTML = '<div class="acc-list">'+list.map((a,i)=>
+    `<label class="nc-check"><input type="checkbox" value="${i}" class="ncAcessorio"> ${a.nome} <span class="cap-label">(${a.min===0?'imediato':fmtDur(a.min)}${a.obs?' · '+a.obs:''})</span></label>`
+  ).join("")+'</div>';
+}
+function ncSimulateUpload(){
+  document.getElementById("ncModelo").value = "HR-V";
+  ncSetModelo("HR-V");
+  document.getElementById("ncVersao").value = "EXL";
+  document.getElementById("ncAno").value = "2025/2026";
+  document.getElementById("ncCor").value = HONDA_CATALOG["HR-V"].cores[0];
+  document.getElementById("ncChassi").value = "";
+  document.getElementById("ncCliente").value = "Cliente extraído da nota";
+  document.getElementById("ncUploadMsg").innerHTML = '<div class="warn-inline">⚠ Leitura concluída, mas o chassi veio inconsistente. Confirmação do ADM/Gestor: preencha o campo manualmente antes de cadastrar.</div>';
+}
+function transferTurnosBetween(from,to){
+  if(from===to) return 0;
+  if((from==="Sul"&&to==="BR")||(from==="BR"&&to==="Sul")) return 1;
+  return 2;
+}
+function ncCadastrar(){
+  const modelo = document.getElementById("ncModelo").value;
+  const cliente = document.getElementById("ncCliente").value.trim();
+  const chassi = document.getElementById("ncChassi").value.trim();
+  const origem = document.getElementById("ncOrigem").value || "VD";
+  const msgEl = document.getElementById("ncMsg");
+  document.getElementById("ncSchedule").innerHTML = "";
+  if(!modelo || !cliente){ msgEl.className="agenda-msg bad"; msgEl.textContent="Preencha ao menos o modelo e o cliente."; return; }
+  if(origem==="Showroom" && !chassi){ msgEl.className="agenda-msg bad"; msgEl.textContent="Chassi inconsistente na nota — o ADM/Gestor precisa confirmar o dado antes de cadastrar."; return; }
+  const accList = ACC_BY_MODEL[modelo] || [];
+  const accSel = Array.from(document.querySelectorAll(".ncAcessorio:checked")).map(el=>accList[parseInt(el.value,10)]);
+  const accMin = accSel.reduce((s,a)=>s+a.min,0);
+  const servSel = Array.from(document.querySelectorAll(".ncServico:checked")).map(el=>parseInt(el.value,10));
+  const local = document.getElementById("ncLocal").value;
+  const emTransito = local==="transito";
+  const unidade = document.getElementById("ncUnidade").value;
+  const uAtual = local==="patio-outra" ? document.getElementById("ncUnidadeAtual").value : unidade;
+  const newCar = {
+    id:nextCarId(), unidade, modelo,
+    versao:document.getElementById("ncVersao").value,
+    anoModelo:document.getElementById("ncAno").value,
+    cor:document.getElementById("ncCor").value,
+    chassi:chassi||"—", cliente,
+    vendedor:document.getElementById("ncVendedor").value||"—",
+    origem, emTransito,
+    previsaoChegada: emTransito ? (document.getElementById("ncChegada").value||"—") : "",
+    pdi:"pendente",
+    acessorios: accSel.some(a=>a.min>0) ? "pendente" : "pronto",
+    servicos: servSel.length ? "pendente" : "pronto",
+    lavagem:"pendente", checklist:"pendente",
+    entrega:"— a agendar", retirado:false,
+    plan:{accMin, servIds:servSel, transferTurnos: emTransito?0:transferTurnosBetween(uAtual,unidade), accItens:accSel.map(a=>a.nome)},
+    emplacamento:{modo:document.getElementById("ncEmplacamento").value, guias_emitidas:false, guias_pagas:false, entrada_detran:false, documento_emitido:false, placa_instalada:false},
+    log:[{ts:"17/07/2026 (simulação)", autor:"Administrativo", texto:"Carro cadastrado no sistema ("+origem+")."+(accSel.length?" Acessórios: "+accSel.map(a=>a.nome).join(", ")+".":""), foto:false}]
+  };
+  CARROS.push(newCar);
+  if(emTransito){
+    msgEl.className="agenda-msg ok";
+    msgEl.innerHTML = `Carro cadastrado! Está <strong>em trânsito</strong> — agendamento bloqueado até o ADM marcar a chegada na ficha. <a href="#" onclick="openDrawer(${newCar.id});return false;">Ver ficha</a>.`;
+    return;
+  }
+  const res = computeSchedule(newCar, MOCK_NOW, false);
+  if(res.error){ msgEl.className="agenda-msg bad"; msgEl.textContent="Carro cadastrado, mas: "+res.error; return; }
+  msgEl.className="agenda-msg ok";
+  msgEl.textContent = "Carro cadastrado! Cálculo concluído — escolha o horário e confirme.";
+  pendingSchedule = {carId:newCar.id};
+  document.getElementById("ncSchedule").innerHTML = `
+    <div class="result-box">
+      <div class="label">Sugestão do sistema (dia ideal: ${res.options[0]})</div>
+      <div class="calc">${res.steps.map(s=>"• "+s).join("<br>")}</div>
+      <div class="sim-row" style="margin-top:12px;">
+        <label>Horário</label>
+        <select id="ncSlotChoice">
+          ${res.options.map((o,i)=>`<option value="${o}">${o}${i===0?' (ideal)':''}</option>`).join("")}
+        </select>
+      </div>
+      <div class="hint" style="margin:2px 0 0;">Pode escolher um horário mais na frente — o ideal é só o primeiro possível.</div>
+      <button class="btn btn-primary" style="margin-top:10px;" onclick="ncConfirmSchedule()">✔ Confirmar agendamento</button>
+      <button class="btn" style="background:#fff;border:1px solid var(--line);margin-left:6px;margin-top:10px;" onclick="ncSkipSchedule()">Deixar pra depois</button>
+    </div>`;
+}
+function ncConfirmSchedule(){
+  if(!pendingSchedule) return;
+  const chosen = document.getElementById("ncSlotChoice").value;
+  const res = confirmSchedule(pendingSchedule.carId, chosen);
+  const el = document.getElementById("ncSchedule");
+  if(res.error){ el.innerHTML = '<div class="agenda-msg bad" style="display:block;">'+res.error+'</div>'; }
+  else {
+    const car = CARROS.find(c=>c.id===pendingSchedule.carId);
+    el.innerHTML = `<div class="agenda-msg ok" style="display:block;">Entrega confirmada: <strong>${car.entrega}</strong>. Todos os slots (PDI, acessórios, serviços, lavagem, checklist) foram reservados nas agendas — confira na aba Agendas. <a href="#" onclick="openDrawer(${car.id});return false;">Ver ficha</a>.</div>`;
+  }
+  pendingSchedule=null;
+}
+function ncSkipSchedule(){
+  pendingSchedule=null;
+  document.getElementById("ncSchedule").innerHTML = '<div class="agenda-msg ok" style="display:block;">Ok — ficou como "a agendar"; dá pra calcular depois pela ficha.</div>';
+}
+
+// ---------- visão geral / kanban ----------
+function renderKPIs(cars){
+  const total=cars.length;
+  const atras=cars.filter(isAtrasado).length;
+  const pr=cars.filter(c=>["pronto","entregue"].includes(computeColuna(c))).length;
+  return `<div class="kpis">
+    <div class="kpi"><div class="n">${total}</div><div class="l">Carros no fluxo</div></div>
+    <div class="kpi"><div class="n">${total-pr}</div><div class="l">Em preparação</div></div>
+    <div class="kpi"><div class="n">${pr}</div><div class="l">Prontos / entregues</div></div>
+    <div class="kpi warn"><div class="n">${atras}</div><div class="l">Com etapa atrasada</div></div>
+  </div>`;
+}
+function renderBoard(cars){
+  return `<div class="board">${COLUMNS.map(col=>{
+    const list=cars.filter(c=>computeColuna(c)===col.key);
+    return `<div class="col"><h3>${col.label} <span class="count">${list.length}</span></h3>${list.map(cardHtml).join("")}</div>`;
+  }).join("")}</div>`;
+}
+function cardHtml(car){
+  const col=computeColuna(car), st=statusInfo(car);
+  const cls=(col==="pronto"||col==="entregue")?"ontime":(isAtrasado(car)?"late":"");
+  let extra="";
+  if(col==="paralelo"){
+    extra=`<div class="meta"><span class="pill ${car.acessorios}">Aces: ${STAGE_LABELS[car.acessorios]}</span>
+      <span class="pill ${car.servicos}">Serv: ${STAGE_LABELS[car.servicos]}</span></div>`;
+  }
+  return `<div class="card ${cls}" onclick="openDrawer(${car.id})">
+    <div class="model">${car.modelo} <span class="cap-label">${car.versao||''}</span></div>
+    <div class="client">${car.cliente} · ${car.origem}</div>
+    ${extra}
+    <div class="meta"><span class="time">${car.entrega}</span><span class="pill ${st.cls}">${st.label}</span></div>
+  </div>`;
+}
+function renderOverview(){
+  const rows = CARROS.map(c=>{
+    const done=["pdi","acessorios","servicos","lavagem","checklist"].filter(s=>c[s]==="pronto").length;
+    const st=statusInfo(c);
+    return `<tr><td>${c.unidade}</td><td>${c.modelo} <span class="cap-label">${c.versao||''}</span></td><td>${c.cliente}</td>
+      <td>${COLUMNS.find(col=>col.key===computeColuna(c)).label}</td><td>${done}/5</td><td>${c.entrega}</td>
+      <td><span class="pill ${st.cls}">${st.label}</span></td></tr>`;
+  }).join("");
+  return `${renderKPIs(CARROS)}
+    <div class="section-title">Visão consolidada — todas as unidades</div>
+    <div class="hint">Visão do perfil Gestor.</div>
+    <div class="overview-table"><table>
+      <thead><tr><th>Unidade</th><th>Carro</th><th>Cliente</th><th>Etapa atual</th><th>Etapas</th><th>Entrega</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <div class="section-title">Parâmetros de produção</div>
+    <div class="overview-table"><table>
+      <thead><tr><th>Parâmetro</th><th>Valor</th></tr></thead>
+      <tbody>
+        <tr><td>Produção</td><td>Seg-sex 8-12 / 14-18 · Sáb 8-12</td></tr>
+        <tr><td>PDI · Lavagem · Checklist · Entrega</td><td>1h · 1h (4/turno) · 30min · 1h</td></tr>
+        <tr><td>Margem de segurança</td><td>1h</td></tr>
+        <tr><td>Preparador</td><td>1 por loja (Sul divide com BR)</td></tr>
+        <tr><td>Instalador de acessórios</td><td>BR (atende BR+Sul) · CG (atende CG+Patos, a confirmar)</td></tr>
+        <tr><td>Transferência</td><td>Sul↔BR: 1 turno · entre cidades: 1 dia</td></tr>
+        <tr><td>Horários de entrega (seg-sex)</td><td>${UNIDADES.map(u=>u+": "+HORARIOS[u].join(", ")).join(" · ")}</td></tr>
+      </tbody></table></div>`;
+}
+function renderUnit(u){
+  const cars=CARROS.filter(c=>c.unidade===u);
+  return `${renderKPIs(cars)}
+    <div class="section-title">Kanban — Unidade ${u}</div>
+    <div class="hint">Horários de entrega: ${HORARIOS[u].join(" · ")} (seg-sex).</div>
+    ${renderBoard(cars)}`;
+}
+
+// ---------- Painel do Operador ----------
+function renderOperador(){
+  const tabsHtml = STAGE_TABS.map(([k,l])=>`<button class="chiptab ${operatorStage===k?'on2':''}" onclick="setOperatorStage('${k}')">${l}</button>`).join("");
+  const current = STAGE_TABS.find(([k])=>k===operatorStage);
+  const cars = CARROS.filter(c=>!c.retirado && !c.emTransito)
+    .sort((a,b)=> (a[operatorStage]==="pronto") - (b[operatorStage]==="pronto"));
+  const rows = cars.map(c=>{
+    const status = c[operatorStage];
+    const gate = stageGate(c, operatorStage);
+    const acao = status==="pronto"
+      ? '<span class="cap-label">concluído</span>'
+      : (gate.ok ? operatorButtons(c.id, operatorStage, status)
+                 : `<span class="pill bloqueado">🔒 ${gate.why}</span>`);
+    return `<tr>
+      <td>${c.unidade}</td>
+      <td>${c.modelo} <span class="cap-label">${c.versao||''}</span></td>
+      <td>${c.cliente}</td>
+      <td>${c.entrega}</td>
+      <td><span class="pill ${status}">${STAGE_LABELS[status]}</span></td>
+      <td>${acao}</td>
+      <td><button class="btn-mini foto" onclick="openDrawer(${c.id})">📷 Foto/Obs</button></td>
+    </tr>`;
+  }).join("");
+  return `
+    <div class="section-title">Painel do Operador</div>
+    <div class="hint">Etapas na ordem lógica do processo. Perfil responsável por esta aba: <strong>${current[2]}</strong>. As travas seguem o fluxo: acessórios e serviços só depois do PDI; lavagem só com acessórios+serviços prontos; checklist só no final. Marcar "Atrasado" recalcula a entrega na hora. O botão 📷 abre a ficha pra anexar foto ou observação.</div>
+    <div class="chiprow">${tabsHtml}</div>
+    <div class="overview-table" style="margin-top:12px;">
+      <table>
+        <thead><tr><th>Unidade</th><th>Carro</th><th>Cliente</th><th>Entrega</th><th>Status</th><th>Ação</th><th>Registro</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+function setOperatorStage(k){ operatorStage=k; renderMain(); }
+function operatorButtons(id, stage, status){
+  const btns=[];
+  if(status!=="andamento") btns.push(`<button class="btn-mini" onclick="setStageStatus(${id},'${stage}','andamento')">Iniciar</button>`);
+  if(status!=="atrasado") btns.push(`<button class="btn-mini warn" onclick="setStageStatus(${id},'${stage}','atrasado')">Atrasado</button>`);
+  btns.push(`<button class="btn-mini ok" onclick="setStageStatus(${id},'${stage}','pronto')">Pronto</button>`);
+  return btns.join(" ");
+}
+function setStageStatus(id, stage, status){
+  const car = CARROS.find(c=>c.id===id);
+  const gate = stageGate(car, stage);
+  if(!gate.ok) return; // trava de dependência
+  car[stage] = status;
+  if(status==="atrasado" && car.entrega!=="— a agendar" && !car.retirado) recalcDelivery(id);
+  renderMain();
+}
+
+// ---------- Agendas (slots por recurso, auto-preenchidas) ----------
+const AG_STAGES = [
+  ["pdi","PDI (1h)"], ["acessorios","Acessórios (30min)"], ["servicos","Serviços Especiais (turnos)"],
+  ["lavagem","Lavagem (1h)"], ["checklist","Checklist (30min)"]
+];
+function agResources(stage){
+  if(stage==="pdi"||stage==="checklist") return PREP_GROUPS.map(g=>[g, "Preparador "+PREP_LABEL[g]]);
+  if(stage==="acessorios") return [["BR","Instalador BR (BR+Sul)"],["CG","Instalador CG (CG+Patos)"]];
+  return UNIDADES.map(u=>[u, u]);
+}
+function renderAgendas(){
+  const stageTabs = AG_STAGES.map(([k,l])=>`<button class="chiptab ${agStage===k?'on2':''}" onclick="setAgStage('${k}')">${l}</button>`).join("");
+  const resources = agResources(agStage);
+  if(!resources.some(([k])=>k===agRes)) agRes = resources[0][0];
+  const resTabs = resources.map(([k,l])=>`<button class="chiptab ${agRes===k?'on2':''}" onclick="setAgRes('${k}')">${l}</button>`).join("");
+  return `
+    <div class="section-title">Agendas por recurso</div>
+    <div class="hint">Preenchidas automaticamente quando uma entrega é confirmada: cada etapa do carro reserva o slot do funcionário/posto correspondente. Verde = livre · vermelho = reservado (carro — cliente). Sábado só de manhã.</div>
+    <div class="chiprow">${stageTabs}</div>
+    <div class="chiprow">${resTabs}</div>
+    ${renderAgendaGrid(agStage, agRes)}
+  `;
+}
+function setAgStage(k){ agStage=k; renderMain(); }
+function setAgRes(k){ agRes=k; renderMain(); }
+function renderAgendaGrid(stage, res){
+  const nDays = 8;
+  if(stage==="servicos"){
+    const rows = CAL.slice(0,nDays).map((day,d)=>{
+      const dayTurnos = TURNOS.map((t,i)=>({t,i})).filter(x=>x.t.d===d);
+      const cells = dayTurnos.map(({t,i})=>{
+        const b = SPC_BK[res][i];
+        return `<td class="${b?'sl-busy':'sl-free'}" title="${b?b.servico+' — '+b.carro:'Livre'}">${b ? b.servico+" · "+b.carro : "Livre"}</td>`;
+      }).join("");
+      return `<tr><td class="day">${day.label}${day.dow===6?' (sáb)':''}</td>${cells}${day.dow===6?'<td class="sl-na">—</td>':''}</tr>`;
+    }).join("");
+    return `<div class="overview-table"><table class="slot-table">
+      <thead><tr><th>Dia</th><th>Manhã (8h-12h)</th><th>Tarde (14h-18h)</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  }
+  const is30 = (stage==="acessorios"||stage==="checklist");
+  const slots = is30 ? SLOTS30 : SLOTS60;
+  const bk = stage==="pdi" ? PDI_BK[res] : stage==="acessorios" ? ACC_BK[res] : stage==="lavagem" ? LAV_BK[res] : CHK_BK[res];
+  // colunas = horários possíveis de um dia de semana
+  const weekTimes = [];
+  [[480,720],[840,1080]].forEach(p=>{ for(let m=p[0]; m+(is30?30:60)<=p[1]; m+=(is30?30:60)) weekTimes.push(m); });
+  const header = weekTimes.map(m=>`<th>${fmtMin(m)}</th>`).join("");
+  const idxMap = {};
+  slots.forEach((s,i)=>{ idxMap[s.d+"|"+s.m]=i; });
+  const rows = CAL.slice(0,nDays).map((day,d)=>{
+    const cells = weekTimes.map(m=>{
+      const i = idxMap[d+"|"+m];
+      if(i===undefined) return '<td class="sl-na">—</td>';
+      const b = bk[i];
+      return `<td class="${b?'sl-busy':'sl-free'}" title="${b||'Livre'}">${b||'·'}</td>`;
+    }).join("");
+    return `<tr><td class="day">${day.label}${day.dow===6?' (sáb)':''}</td>${cells}</tr>`;
+  }).join("");
+  return `<div class="overview-table"><table class="slot-table">
+    <thead><tr><th>Dia</th>${header}</tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+
+// ---------- Drawer ----------
+function stepRow(name, status){
+  return `<div class="step"><div class="dot ${status}"></div><div class="name">${name}</div>
+    <div class="status ${status}">${STAGE_LABELS[status]}</div></div>`;
+}
+function checklistRow(label, done){
+  return `<div class="checklist-item"><span>${label}</span><span class="${done?'ok':'pend'}">${done?"✓ feito":"pendente"}</span></div>`;
+}
+function openDrawer(id){
+  const car = CARROS.find(c=>c.id===id);
+  const d = document.getElementById("drawer");
+  const emp = car.emplacamento;
+  let empHtml = emp.modo==="AutoClub"
+    ? `<div class="box"><h4>Emplacamento — AutoClub (paralelo, não bloqueia)</h4>
+        ${checklistRow("Guias emitidas", emp.guias_emitidas)}
+        ${checklistRow("Guias pagas", emp.guias_pagas)}
+        ${checklistRow("Entrada no Detran", emp.entrada_detran)}
+        ${checklistRow("Documento emitido", emp.documento_emitido)}
+        ${checklistRow("Placa instalada", emp.placa_instalada)}</div>`
+    : `<div class="box"><h4>Emplacamento</h4><div class="checklist-item"><span>Externo — por conta do cliente</span><span class="pend">fora do fluxo</span></div></div>`;
+  const logHtml = (car.log && car.log.length)
+    ? car.log.map(l=>`<div class="log-item"><div class="log-meta">${l.ts} · ${l.autor}${l.foto?' · 📷 foto':''}</div><div>${l.texto}</div></div>`).join("")
+    : '<div class="hint" style="margin:0;">Nenhum registro ainda.</div>';
+  const accItens = (car.plan&&car.plan.accItens&&car.plan.accItens.length)
+    ? `<div class="box"><h4>Acessórios deste carro</h4>${car.plan.accItens.map(a=>`<div class="checklist-item"><span>${a}</span></div>`).join("")}</div>` : "";
+
+  let schedHtml = "";
+  if(!car.retirado){
+    if(car.emTransito){
+      schedHtml = `<div class="box"><h4>Em trânsito — entrega bloqueada</h4>
+        <div class="checklist-item"><span>Previsão de chegada</span><span>${car.previsaoChegada||'—'}</span></div>
+        <button class="btn btn-primary" style="margin-top:8px;width:100%;" onclick="markArrived(${car.id})">✔ Marcar chegada ao pátio (ADM)</button></div>`;
+    } else if(car.entrega==="— a agendar"){
+      if(drawerSchedule && drawerSchedule.carId===car.id){
+        const res = drawerSchedule.res;
+        schedHtml = `<div class="result-box">
+          <div class="label">Sugestão (ideal: ${res.options[0]})</div>
+          <div class="calc">${res.steps.map(s=>"• "+s).join("<br>")}</div>
+          <div class="sim-row" style="margin-top:10px;"><label>Horário</label>
+            <select id="drawerSlotChoice">${res.options.map((o,i)=>`<option value="${o}">${o}${i===0?' (ideal)':''}</option>`).join("")}</select>
+          </div>
+          <button class="btn btn-primary" style="margin-top:8px;width:100%;" onclick="drawerConfirmSchedule(${car.id})">✔ Confirmar agendamento</button>
+        </div>`;
+      } else {
+        schedHtml = `<button class="btn btn-primary" style="margin-top:12px;width:100%;" onclick="drawerCalcSchedule(${car.id})">📅 Calcular e agendar entrega</button>`;
+      }
+    }
+  }
+  d.innerHTML = `
+    <button class="close" onclick="closeDrawer()">✕</button>
+    <div class="sub">${car.unidade} · Origem: ${car.origem}</div>
+    <h2>${car.modelo} ${car.versao||''}</h2>
+    <div class="sub">Cliente: ${car.cliente}${car.vendedor&&car.vendedor!=='—'?(' · Vendedor: '+car.vendedor):''}</div>
+    <div class="kv">
+      <div>Unidade</div><div>${car.unidade}</div>
+      <div>Ano/Modelo</div><div>${car.anoModelo||'—'}</div>
+      <div>Cor</div><div>${car.cor||'—'}</div>
+      <div>Chassi</div><div style="font-family:monospace;font-size:12px;">${car.chassi||'—'}</div>
+      <div>Etapa atual</div><div>${COLUMNS.find(col=>col.key===computeColuna(car)).label}</div>
+    </div>
+    <div class="steps">
+      ${stepRow("1. PDI (1h)", car.pdi)}
+      ${stepRow("2. Acessórios"+(car.plan&&car.plan.accMin?" ("+fmtDur(car.plan.accMin)+")":""), car.acessorios)}
+      ${stepRow("3. Serviços especiais", car.servicos)}
+      ${stepRow("4. Lavagem (1h)", car.lavagem)}
+      ${stepRow("5. Checklist final (30min)", car.checklist)}
+    </div>
+    ${accItens}
+    ${empHtml}
+    <div class="box">
+      <h4>📷 Fotos e observações do processo</h4>
+      ${logHtml}
+      <textarea id="obsText_${car.id}" class="obs-textarea" placeholder="Escrever uma observação..."></textarea>
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <button class="btn-mini" onclick="addObservation(${car.id})">＋ Observação</button>
+        <button class="btn-mini foto" onclick="addPhoto(${car.id})">📷 Anexar foto (simulado)</button>
+      </div>
+    </div>
+    <div class="delivery-box">
+      <div class="label">Entrega agendada</div>
+      <div class="value">${car.entrega}</div>
+      ${isAtrasado(car)?'<div style="color:#ffb3b8;font-size:12px;margin-top:6px;">⚠ etapa atrasada — prazo recalculado automaticamente, confira o histórico</div>':''}
+    </div>
+    ${schedHtml}
+    ${(!car.retirado && !car.emTransito && computeColuna(car)==='pronto') ? `<button class="btn btn-primary" style="margin-top:12px;width:100%;" onclick="confirmDelivery(${car.id})">Confirmar entrega ao cliente (1h)</button>` : ''}
+  `;
+  document.getElementById("overlay").classList.add("open");
+}
+function closeDrawer(){ document.getElementById("overlay").classList.remove("open"); drawerSchedule=null; }
+function markArrived(id){
+  const car = CARROS.find(c=>c.id===id);
+  car.emTransito = false;
+  car.log.push({ts:"17/07/2026 (simulação)", autor:"Administrativo", texto:"Carro chegou ao pátio — liberado para agendar.", foto:false});
+  renderMain(); openDrawer(id);
+}
+function drawerCalcSchedule(id){
+  const car = CARROS.find(c=>c.id===id);
+  const res = computeSchedule(car, MOCK_NOW, false);
+  if(res.error){ car.log.push({ts:"17/07/2026 (simulação)", autor:"Sistema", texto:"Falha no cálculo: "+res.error, foto:false}); }
+  else drawerSchedule = {carId:id, res};
+  openDrawer(id);
+}
+function drawerConfirmSchedule(id){
+  const chosen = document.getElementById("drawerSlotChoice").value;
+  confirmSchedule(id, chosen);
+  drawerSchedule=null;
+  renderMain(); openDrawer(id);
+}
+function confirmDelivery(id){
+  const car = CARROS.find(c=>c.id===id);
+  car.retirado = true;
+  car.log.push({ts:"17/07/2026 (simulação)", autor:"Preparador/Entregador", texto:"Carro entregue ao cliente.", foto:false});
+  renderMain(); openDrawer(id);
+}
+function addObservation(id){
+  const ta = document.getElementById("obsText_"+id);
+  const val = ta.value.trim();
+  if(!val) return;
+  CARROS.find(c=>c.id===id).log.push({ts:"17/07/2026 (simulação)", autor:"Operador", texto:val, foto:false});
+  openDrawer(id);
+}
+function addPhoto(id){
+  CARROS.find(c=>c.id===id).log.push({ts:"17/07/2026 (simulação)", autor:"Operador", texto:"Foto anexada (simulado — no produto final, upload real da câmera do celular).", foto:true});
+  openDrawer(id);
+}
+
+// ---------- Busca ----------
+function openSearch(){
+  document.getElementById("searchOverlay").classList.add("open");
+  document.getElementById("searchInput").value = "";
+  renderSearchResults();
+  setTimeout(()=>document.getElementById("searchInput").focus(), 50);
+}
+function closeSearch(){ document.getElementById("searchOverlay").classList.remove("open"); }
+function renderSearchResults(){
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const box = document.getElementById("searchResults");
+  if(!q){ box.innerHTML='<div class="search-empty">Comece a digitar pra ver os resultados.</div>'; return; }
+  const results = CARROS.filter(c=> c.cliente.toLowerCase().includes(q) || c.modelo.toLowerCase().includes(q) || (c.chassi||"").toLowerCase().includes(q));
+  if(!results.length){ box.innerHTML='<div class="search-empty">Nada encontrado.</div>'; return; }
+  box.innerHTML = results.map(c=>{
+    const st = statusInfo(c);
+    return `<div class="search-result" onclick="closeSearch(); openDrawer(${c.id})">
+      <div><div class="l">${c.modelo} ${c.versao||''}</div>
+      <div class="r">${c.cliente} · ${c.unidade} · entrega ${c.entrega}</div></div>
+      <span class="pill ${st.cls}">${st.label}</span>
+    </div>`;
+  }).join("");
+}
+
+renderAll();
+</script>
+
+</body>
+</html>
